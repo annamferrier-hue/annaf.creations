@@ -317,6 +317,7 @@ window.__fxIntroEnd = window.__fxIntroEnd || (Date.now() + 4800);
     try {
 (function () {
   if (window.__fxDraw || typeof document === 'undefined') return;
+  if (!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches)) return;
   window.__fxDraw = true;
   try { document.documentElement.style.background = '#14101F'; document.body.style.background = '#14101F'; } catch (err) {}
   var cv = document.createElement('canvas'); cv.id = 'fxdraw';
