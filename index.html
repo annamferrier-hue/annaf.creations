@@ -250,10 +250,10 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest ? e.target.closest('[data-act],[data-i],a[href^="#"]') : null;
   if (!t) return;
   var act = t.getAttribute('data-act'), di = t.getAttribute('data-i');
-  if (di !== null) { state.project = ITEMS[+di].title; render(); window.scrollTo(0, 0); return; }
+  if (di !== null) { state.back = window.pageYOffset || 0; state.project = ITEMS[+di].title; try { history.pushState({ p: 1 }, ''); } catch (er) {} render(); window.scrollTo(0, 0); return; }
   if (act === 'menu') { state.menu = !state.menu; render(); return; }
   if (act === 'closemenu') { state.menu = false; render(); return; }
-  if (act === 'home') { state.project = null; state.menu = false; render(); window.scrollTo(0, 0); return; }
+  if (act === 'home') { if (history.state && history.state.p) { history.back(); return; } state.project = null; state.menu = false; render(); window.scrollTo(0, state.back || 0); return; }
   if (act === 'top') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (act === 'replay') {
     e.preventDefault(); state.project = null; state.menu = false; window.scrollTo(0, 0);
@@ -265,6 +265,7 @@ document.addEventListener('click', function (e) {
   if (href && href.charAt(0) === '#' && state.project) { state.project = null; render(); }
   if (state.menu) { state.menu = false; setTimeout(render, 0); }
 });
+window.addEventListener('popstate', function () { if (state.project) { state.project = null; state.menu = false; render(); window.scrollTo(0, state.back || 0); } });
 // hover carousel: after hovering a project for 3 seconds its images slide by
 var hv = null, hvT = null;
 function stopHv() { clearTimeout(hvT); hvT = null; if (hv) { if (hv.parentNode) hv.parentNode.removeChild(hv); hv = null; } }
