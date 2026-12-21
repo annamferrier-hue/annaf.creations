@@ -159,7 +159,7 @@ function blocksHtml(cur) {
     if (k === 'head') {
       out += '<div style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding-top:40px"><h2 class="cond" style="margin:0; font-size:clamp(36px,6vw,72px); line-height:1; text-wrap:balance">' + esc(b[1]) + '</h2><p style="margin:0; max-width:64ch; font-size:18px; color:#D9D0EC">' + esc(b[2]) + '</p>' + (b[3] ? '<a class="pill" href="' + esc(b[3]) + '" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; box-sizing:border-box; min-height:44px; padding:0 22px; border-radius:999px; border:2px solid #CDBEF0; color:#CDBEF0; font-weight:700; text-decoration:none">' + esc(b[4]) + '</a>' : '') + '</div>';
     } else if (k === 'photo' || k === 'narrow') {
-      out += '<img src="' + esc(b[1]) + '" alt="' + esc(b[2]) + '" style="display:block; width:100%; max-width:' + (k === 'photo' ? '1000px' : '620px') + '; margin:0 auto; height:auto; border-radius:6px">';
+      out += '<img data-act="zoom" data-b="' + bi + '" data-g="0" src="' + esc(b[1]) + '" alt="' + esc(b[2]) + '" style="display:block; width:100%; max-width:' + (k === 'photo' ? '1000px' : '620px') + '; margin:0 auto; height:auto; border-radius:6px; cursor:zoom-in">';
     } else if (k === 'logo') {
       out += '<div style="background:#FFFFFF; border-radius:6px; padding:clamp(20px,4vw,40px); display:flex; justify-content:center"><img src="' + esc(b[1]) + '" alt="' + esc(b[2]) + '" style="display:block; max-width:min(420px,100%); height:auto"></div>';
     } else if (k === 'foot') {
@@ -169,7 +169,7 @@ function blocksHtml(cur) {
     } else if (k === 'video') {
       out += '<video src="' + esc(b[1]) + '" poster="' + esc(b[3] || '') + '" controls playsinline preload="metadata" aria-label="' + esc(b[2]) + '" onerror="this.style.display=\'none\'" style="display:block; width:100%; max-width:min(380px,100%); height:auto; margin:0 auto; border-radius:6px; background:#241C38"></video>';
     } else if (k === 'grid') {
-      var items = b[1], minw = b[2] || 260, ratio = b[3] || 'auto', cols = b[4], plain = b[5], zoom = false;
+      var items = b[1], minw = b[2] || 260, ratio = b[3] || 'auto', cols = b[4], plain = b[5], zoom = true;
       var gc = cols ? 'repeat(' + cols + ',minmax(0,1fr))' : 'repeat(auto-fill, minmax(min(' + minw + 'px,100%),1fr))';
       var gm = cols ? (cols * minw + 24 * (cols - 1)) + 'px' : 'none';
       out += '<div style="display:grid; grid-template-columns:' + gc + '; gap:24px; align-items:start; max-width:' + gm + '; margin:0 auto; width:100%">';
@@ -211,8 +211,8 @@ function lbShow() {
   var o = document.getElementById('lbox'); if (!o) { o = document.createElement('div'); o.id = 'lbox'; document.body.appendChild(o); }
   o.setAttribute('data-act', 'lbclose'); o.setAttribute('style', 'position:fixed; inset:0; z-index:9000; background:rgba(20,16,28,0.92); display:flex; align-items:center; justify-content:center; padding:56px 16px; box-sizing:border-box; cursor:zoom-out');
   var bt = 'position:absolute; top:50%; transform:translateY(-50%); width:48px; height:48px; border-radius:999px; border:2px solid #B9A4DC; background:rgba(42,37,53,0.6); color:#fff; font-size:22px; cursor:pointer';
-  o.innerHTML = '<img src="' + esc(lb.l[lb.i][0]) + '" alt="' + esc(lb.l[lb.i][1]) + '" style="display:block; max-width:min(100%,900px); max-height:100%; width:auto; height:auto; border-radius:4px">'
-    + '<button data-act="lbprev" aria-label="Previous" style="' + bt + '; left:12px">&#8249;</button><button data-act="lbnext" aria-label="Next" style="' + bt + '; right:12px">&#8250;</button><button data-act="lbclose" style="position:absolute; top:12px; right:12px; height:40px; padding:0 18px; border-radius:999px; border:2px solid #B9A4DC; background:rgba(42,37,53,0.6); color:#fff; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; cursor:pointer">Close</button>'
+  var multi = lb.l.length > 1; o.innerHTML = '<img src="' + esc(lb.l[lb.i][0]) + '" alt="' + esc(lb.l[lb.i][1]) + '" style="display:block; max-width:min(100%,900px); max-height:100%; width:auto; height:auto; border-radius:4px">'
+    + (multi ? '<button data-act="lbprev" aria-label="Previous" style="' + bt + '; left:12px">&#8249;</button><button data-act="lbnext" aria-label="Next" style="' + bt + '; right:12px">&#8250;</button>' : '') + '<button data-act="lbclose" style="position:absolute; top:12px; right:12px; height:40px; padding:0 18px; border-radius:999px; border:2px solid #B9A4DC; background:rgba(42,37,53,0.6); color:#fff; font:inherit; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; cursor:pointer">Close</button>'
     + '<p style="position:absolute; bottom:16px; left:0; right:0; margin:0; text-align:center; color:#fff; font-size:12px; letter-spacing:0.14em; text-transform:uppercase">' + (lb.i + 1) + ' / ' + lb.l.length + '</p>';
 }
 function lbHide() { lb = null; var o = document.getElementById('lbox'); if (o) o.parentNode.removeChild(o); }
@@ -223,7 +223,7 @@ document.addEventListener('click', function (e) {
   var cur = ITEMS.filter(function (p) { return p.title === state.project; })[0];
   if (act === 'flip' && cur) { var f = t.closest('.fl'); flipTo(f, +f.getAttribute('data-n') + (+t.getAttribute('data-d'))); }
   else if (act === 'slide' && cur) { var s = t.closest('.sl'), b = cur.blocks[+t.getAttribute('data-b')]; slideTo(s, +s.getAttribute('data-n') + (+t.getAttribute('data-d')) || 0, b[1], b[3]); }
-  else if (act === 'zoom' && cur) { var gb = cur.blocks[+t.getAttribute('data-b')]; lb = { l: gb[1], i: +t.getAttribute('data-g') }; lbShow(); }
+  else if (act === 'zoom' && cur) { var gb = cur.blocks[+t.getAttribute('data-b')]; lb = (gb[0] === 'grid') ? { l: gb[1], i: +t.getAttribute('data-g') } : { l: [[gb[1], gb[2] || '']], i: 0 }; lbShow(); }
   else if (act === 'lbclose') { lbHide(); e.stopPropagation(); }
   else if (act === 'lbprev') { lb.i = (lb.i - 1 + lb.l.length) % lb.l.length; lbShow(); e.stopPropagation(); }
   else if (act === 'lbnext') { lb.i = (lb.i + 1) % lb.l.length; lbShow(); e.stopPropagation(); }
