@@ -146,7 +146,7 @@ var DETAIL = function (cur) { return `
 <p style="margin:0; max-width:64ch; font-size:19px; color:#D9D0EC">${cur.text}</p>${blocksHtml(cur)}
 <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 32px; padding-top:20px; border-top:1px solid #3A3150; font-size:14px; color:#B9AED4">
 <span>© 2026 AnnaF.Creations</span>
-<button type="button" class="cbtn" data-act="top" style="min-height:44px; padding:0 24px; border-radius:999px; border:2px solid #CDBEF0; background-color:transparent; color:#CDBEF0; font-family:'Manrope',system-ui,sans-serif; font-size:14px; font-weight:700">Back to top ↑</button>
+<div style="display:flex; flex-wrap:wrap; gap:12px"><button type="button" class="cbtn" data-act="top" style="min-height:44px; padding:0 24px; border-radius:999px; border:2px solid #CDBEF0; background-color:transparent; color:#CDBEF0; font-family:'Manrope',system-ui,sans-serif; font-size:14px; font-weight:700">Back to top ↑</button><button type="button" class="cbtn" data-act="next" style="min-height:44px; padding:0 24px; border-radius:999px; border:2px solid #CDBEF0; background-color:#CDBEF0; color:#14101F; font-family:'Manrope',system-ui,sans-serif; font-size:14px; font-weight:700">Next project →</button></div>
 </div>
 </section>
 `; };
@@ -221,6 +221,7 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest ? e.target.closest('[data-act]') : null; if (!t) return;
   var act = t.getAttribute('data-act');
   var cur = ITEMS.filter(function (p) { return p.title === state.project; })[0];
+  if (act === 'next' && cur) { var ix = ITEMS.indexOf(cur); state.project = ITEMS[(ix + 1) % ITEMS.length].title; render(); window.scrollTo(0, 0); return; }
   if (act === 'flip' && cur) { var f = t.closest('.fl'); flipTo(f, +f.getAttribute('data-n') + (+t.getAttribute('data-d'))); }
   else if (act === 'slide' && cur) { var s = t.closest('.sl'), b = cur.blocks[+t.getAttribute('data-b')]; slideTo(s, +s.getAttribute('data-n') + (+t.getAttribute('data-d')) || 0, b[1], b[3]); }
   else if (act === 'zoom' && cur) { var gb = cur.blocks[+t.getAttribute('data-b')]; lb = (gb[0] === 'grid') ? { l: gb[1], i: +t.getAttribute('data-g') } : { l: [[gb[1], gb[2] || '']], i: 0 }; lbShow(); }
